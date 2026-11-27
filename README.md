@@ -13,17 +13,19 @@ Aletheia is a church media workspace built with a dependency-free Java HTTP serv
 
 3. Open [http://localhost:8080](http://localhost:8080).
 
-Use **Explore the demo** to try the interface without creating an account. Demo services, selected file names, and preferences are stored only in that browser; selected image/video files are previewed locally and are not uploaded. Or create an account with a Gmail address and an eight-character-or-longer password. The Java server stores a salted PBKDF2 password hash—not the original password—in `data/users.db`, and records account creation and last sign-in time. This local starter does not include email verification, password reset, OAuth, or multi-user church workspaces.
+The interface files are kept directly in the project root: `index.html`, `style.css`, and `app.js`. The Java server serves only those three files from the root; no frontend files are put in a separate folder.
 
 ## What's included
 
-- Service planning, add/remove/reorder controls, team preview, and a live service timeline.
-- Presentation preview, slide queue, keyboard-accessible navigation controls, Bible search, lower-third examples, and screen-safe review before showing.
-- Sample Bible references, a lyrics preview workflow, image/video file selection, and licensing reminders. Sample song content contains no lyrics; use a source licensed for your church and region.
-- Assisted-mode UI with transparent sample passage suggestions. Live microphone transcription, song recognition, and generative AI are not connected in this demo.
-- Gmail/password account endpoints, an HttpOnly same-site session cookie, hashed password storage, and activity timestamps.
+- Service planning, excerpts/notes, date and team details, and upcoming/past filters.
+- Manual Bible lookup across all 66 books, with book/chapter browsing and World English Bible (WEB), King James Version (KJV), American Standard Version (ASV), and Darby translations. Passage text is fetched on demand from bible-api.com through the local server; an internet connection is required.
+- Live service-cue audio recording with speech-to-text where supported, typed transcript fallback, and immediate scripture detection. Detected scripture appears in the presentation preview, where it can be added to the slide queue; scripture, song, and announcement cues can also be reviewed and handed off individually. Audio stays local and can be downloaded or saved to the media library; browser speech recognition may need internet and can fail independently of the audio recording.
+- A local media library for images, video, audio, PDFs, and presentation files; images can be used as presentation backgrounds.
+- Editable presentation slides, scripture and media slides, preview, and keyboard-accessible presentation controls.
+- Camera preview and local video recording where the browser supports them. Livestream setup is saved locally, but a streaming provider or encoder is required to broadcast.
+- Workspace details and service materials are stored in the browser on this device. Selected media is stored in the browser's local IndexedDB database and is not uploaded.
 - Responsive layouts and reduced-motion support.
 
 ## Production and scale
 
-This project is a local prototype, not a hosted, audited, or horizontally scaled service. No software can promise to support an arbitrary number of concurrent people—especially the population stated in the original request—without a defined workload, deployment, budget, and service-level target. A production rollout would need a secure identity provider and verified email, a managed database, regional infrastructure, caching, observability, backups, load tests, and an independently reviewed privacy and security plan. Live AI, licensed Bible/lyrics sources, streaming output, multi-screen control, and OBS integration also require suitable provider APIs and church-specific configuration.
+This project is a local prototype, not a hosted, audited, or multi-user service. Speech recognition depends on browser support and may use that browser's recognition service. Bible lookup requires internet access and the upstream bible-api.com service; the available translations are restricted to WEB, KJV, ASV, and Darby, documented by the provider as public domain. Livestream publishing requires a configured streaming provider/encoder such as OBS. A production rollout needs a managed database, authentication, backups, observability, load tests, and an independently reviewed privacy and security plan.

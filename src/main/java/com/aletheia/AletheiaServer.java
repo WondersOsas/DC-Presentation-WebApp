@@ -7,7 +7,9 @@ import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.net.URI;
 import java.net.URLDecoder;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
@@ -15,11 +17,16 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.Set;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -31,7 +38,12 @@ public final class AletheiaServer {
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final Map<String, Account> ACCOUNTS = new ConcurrentHashMap<>();
     private static final Map<String, String> SESSIONS = new ConcurrentHashMap<>();
-    private static final Path WEB_ROOT = Path.of("web").toAbsolutePath().normalize();
+    private static final Set<String> BIBLE_TRANSLATIONS = Set.of("web", "kjv", "asv", "darby");
+    private static final HttpClient BIBLE_HTTP = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(8))
+            .followRedirects(HttpClient.Redirect.NORMAL)
+            .build();
+    private static final Path WEB_ROOT = Path.of(".").toAbsolutePath().normalize();
     private static final Path DATA_FILE = Path.of("data", "users.db").toAbsolutePath().normalize();
     private static final Object STORE_LOCK = new Object();
 
@@ -39,8 +51,10 @@ public final class AletheiaServer {
 
     public static void main(String[] args) throws IOException {
         loadAccounts();
-        if (!Files.isDirectory(WEB_ROOT)) {
-            throw new IOException("Cannot find the web/ folder. Run this command from the Aletheia project directory.");
+        if (!Files.isRegularFile(WEB_ROOT.resolve("index.html"))
+                || !Files.isRegularFile(WEB_ROOT.resolve("app.js"))
+                || !Files.isRegularFile(WEB_ROOT.resolve("style.css"))) {
+            throw new IOException("Cannot find index.html, app.js, and style.css in the project root.");
         }
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", PORT), 0);
         server.setExecutor(Executors.newFixedThreadPool(Math.max(4, Runtime.getRuntime().availableProcessors())));
@@ -48,6 +62,7 @@ public final class AletheiaServer {
         server.createContext("/api/auth/signin", AletheiaServer::signin);
         server.createContext("/api/auth/signout", AletheiaServer::signout);
         server.createContext("/api/session", AletheiaServer::session);
+        server.createContext("/api/bible", AletheiaServer::bible);
         server.createContext("/", AletheiaServer::staticFile);
         server.start();
         System.out.printf("Aletheia is ready at http://localhost:%d%n", PORT);
@@ -141,6 +156,66 @@ public final class AletheiaServer {
             return;
         }
         respond(exchange, 200, "{\"authenticated\":true,\"user\":" + publicUser(account) + "}");
+    }
+
+    private static void bible(HttpExchange exchange) throws IOException {
+        if (!requireMethod(exchange, "GET")) return;
+        Map<String, String> query = queryParameters(exchange);
+        String translation = query.getOrDefault("translation", "web").toLowerCase();
+        String reference = query.getOrDefault("reference", "").trim();
+        if (!BIBLE_TRANSLATIONS.contains(translation)) {
+            respond(exchange, 400, "{\"error\":\"Choose a supported public-domain translation.\"}");
+            return;
+        }
+        if (reference.isBlank() || reference.length() > 100
+                || !reference.matches("^[A-Za-z0-9][A-Za-z0-9 .:'-]{0,99}$")) {
+            respond(exchange, 400, "{\"error\":\"Enter a Bible reference such as John 3:16 or Romans 8.\"}");
+            return;
+        }
+        URI uri = URI.create("https://bible-api.com/"
+                + URLEncoder.encode(reference, StandardCharsets.UTF_8)
+                + "?translation=" + translation);
+        HttpRequest request = HttpRequest.newBuilder(uri)
+                .timeout(Duration.ofSeconds(15))
+                .header("Accept", "application/json")
+                .GET()
+                .build();
+        try {
+            HttpResponse<String> response = BIBLE_HTTP.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            int status = response.statusCode();
+            if (status >= 200 && status < 300) {
+                respond(exchange, 200, response.body());
+            } else if (status == 400 || status == 404) {
+                respond(exchange, 400, response.body());
+            } else {
+                System.err.printf("Bible provider returned HTTP %d for translation %s.%n", status, translation);
+                respond(exchange, 502, "{\"error\":\"The Bible provider is temporarily unavailable. Please try again.\"}");
+            }
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            respond(exchange, 503, "{\"error\":\"The Bible lookup was interrupted. Please try again.\"}");
+        } catch (java.net.http.HttpTimeoutException exception) {
+            System.err.println("Bible provider request timed out.");
+            respond(exchange, 504, "{\"error\":\"The Bible lookup timed out. Check your internet connection and try again.\"}");
+        } catch (IOException exception) {
+            System.err.println("Could not reach the Bible provider: " + exception.getMessage());
+            respond(exchange, 502, "{\"error\":\"Could not reach the Bible provider. Check your internet connection and try again.\"}");
+        }
+    }
+
+    private static Map<String, String> queryParameters(HttpExchange exchange) {
+        Map<String, String> parameters = new ConcurrentHashMap<>();
+        String query = exchange.getRequestURI().getRawQuery();
+        if (query == null || query.isBlank()) return parameters;
+        for (String part : query.split("&")) {
+            String[] pair = part.split("=", 2);
+            if (pair.length == 2) {
+                parameters.put(
+                        URLDecoder.decode(pair[0], StandardCharsets.UTF_8),
+                        URLDecoder.decode(pair[1], StandardCharsets.UTF_8));
+            }
+        }
+        return parameters;
     }
 
     private static void startSession(HttpExchange exchange, Account account) throws IOException {
@@ -311,18 +386,22 @@ public final class AletheiaServer {
         if (!requireMethod(exchange, "GET")) return;
         String path = exchange.getRequestURI().getPath();
         if (path.equals("/")) path = "/index.html";
-        Path file = WEB_ROOT.resolve(path.substring(1)).normalize();
+        String fileName = path.substring(1);
+        String type = switch (fileName) {
+            case "index.html" -> "text/html; charset=utf-8";
+            case "style.css" -> "text/css; charset=utf-8";
+            case "app.js" -> "text/javascript; charset=utf-8";
+            default -> null;
+        };
+        if (type == null) {
+            respond(exchange, 404, "Not found");
+            return;
+        }
+        Path file = WEB_ROOT.resolve(fileName).normalize();
         if (!file.startsWith(WEB_ROOT) || !Files.isRegularFile(file)) {
             respond(exchange, 404, "Not found");
             return;
         }
-        String type = switch (file.getFileName().toString().toLowerCase()) {
-            case "index.html" -> "text/html; charset=utf-8";
-            case "styles.css" -> "text/css; charset=utf-8";
-            case "app.js" -> "text/javascript; charset=utf-8";
-            case "favicon.svg" -> "image/svg+xml";
-            default -> "application/octet-stream";
-        };
         byte[] content = Files.readAllBytes(file);
         setSecurityHeaders(exchange);
         exchange.getResponseHeaders().set("Content-Type", type);

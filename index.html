@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f9">
+  <meta name="description" content="Aletheia is a calm, practical workspace for church services, scripture, media and presentations.">
+  <title>Aletheia — Church Media Workspace</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="Aletheia home" data-view-link="overview">
+        <span class="brand-mark" aria-hidden="true">a</span>
+        <span><strong>aletheia</strong><small>CHURCH MEDIA WORKSPACE</small></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-link active" data-view-link="overview"><span class="nav-icon">⌂</span>Overview</button>
+        <button class="nav-link" data-view-link="services"><span class="nav-icon">▤</span>Services<span class="nav-count" id="service-count">0</span></button>
+        <button class="nav-link" data-view-link="scripture"><span class="nav-icon">▧</span>Scripture</button>
+        <button class="nav-link" data-view-link="media"><span class="nav-icon">▣</span>Media library</button>
+        <button class="nav-link" data-view-link="presentation"><span class="nav-icon">▱</span>Presentation</button>
+        <button class="nav-link" data-view-link="studio"><span class="nav-icon">◉</span>Video & livestream</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><span class="help-icon">✳</span><strong>Made for your Sunday</strong><p>Your service materials stay on this device.</p></div>
+        <button class="profile-button" id="profile-button"><span class="avatar">A</span><span class="profile-copy"><strong id="profile-name">Welcome</strong><small>Local workspace</small></span><span class="profile-more">···</span></button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu icon-button" id="mobile-menu" aria-label="Open navigation">☰</button>
+        <div class="breadcrumb"><span>Workspace</span><span class="crumb-slash">/</span><strong id="page-crumb">Overview</strong></div>
+        <div class="topbar-actions"><span class="local-status"><i></i> Saved on this device</span><button class="icon-button" id="today-button" aria-label="Show today's date">◷</button><button class="button button-primary button-small" data-action="new-service">＋ New service</button></div>
+      </header>
+
+      <section class="view active-view" id="view-overview" aria-labelledby="welcome-title">
+        <div class="welcome-row">
+          <div><p class="eyebrow" id="today-label">YOUR CHURCH, IN ONE PLACE</p><h1 id="welcome-title">Make room for what matters.</h1><p class="subheading">Plan the service, prepare the message, and bring it all together.</p></div>
+          <button class="button button-primary" data-action="new-service">＋ Plan a service</button>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-icon blue">▤</span><span class="stat-label">UPCOMING SERVICES</span><strong class="stat-number" id="stat-services">0</strong><span class="stat-foot">Your service plans</span></article>
+          <article class="stat-card"><span class="stat-icon lilac">▧</span><span class="stat-label">SCRIPTURE NOTES</span><strong class="stat-number" id="stat-verses">0</strong><span class="stat-foot">Saved for your services</span></article>
+          <article class="stat-card"><span class="stat-icon peach">▣</span><span class="stat-label">MEDIA ITEMS</span><strong class="stat-number" id="stat-media">0</strong><span class="stat-foot">Ready for your next service</span></article>
+          <article class="stat-card"><span class="stat-icon green">▱</span><span class="stat-label">PRESENTATION SLIDES</span><strong class="stat-number" id="stat-slides">0</strong><span class="stat-foot">In your current presentation</span></article>
+        </div>
+        <div class="overview-grid">
+          <section class="panel next-service-panel">
+            <div class="panel-heading"><div><p class="eyebrow">UP NEXT</p><h2>Service plans</h2></div><button class="text-button" data-view-link="services">View all <span>→</span></button></div>
+            <div id="overview-services" class="service-list"></div>
+          </section>
+          <section class="panel quick-panel">
+            <div class="panel-heading"><div><p class="eyebrow">GET STARTED</p><h2>Quick actions</h2></div></div>
+            <div class="quick-actions">
+              <button class="quick-action" data-view-link="scripture"><span class="quick-icon lilac">▧</span><span><strong>Find a Bible verse</strong><small>Search or add a reference manually</small></span><span class="quick-arrow">→</span></button>
+              <button class="quick-action" data-view-link="media"><span class="quick-icon peach">＋</span><span><strong>Add service media</strong><small>Choose images, video, or files</small></span><span class="quick-arrow">→</span></button>
+              <button class="quick-action" data-view-link="presentation"><span class="quick-icon green">▱</span><span><strong>Build a presentation</strong><small>Arrange slides for the screen</small></span><span class="quick-arrow">→</span></button>
+              <button class="quick-action" data-view-link="studio"><span class="quick-icon blue">◉</span><span><strong>Open video studio</strong><small>Preview a camera or record locally</small></span><span class="quick-arrow">→</span></button>
+            </div>
+          </section>
+        </div>
+        <section class="panel scripture-feature">
+          <div class="scripture-art" aria-hidden="true"><span>“</span></div>
+          <div class="scripture-feature-copy"><p class="eyebrow">A MOMENT OF REFLECTION</p><h2>“Let all that you do be done in love.”</h2><p>1 Corinthians 16:14 <span class="dot-separator">·</span> World English Bible</p></div>
+          <button class="button button-light" data-action="save-featured-verse">Save verse <span>＋</span></button>
+        </section>
+      </section>
+
+      <section class="view" id="view-services" aria-labelledby="services-title">
+        <div class="page-heading"><div><p class="eyebrow">PLAN & REFLECT</p><h1 id="services-title">Services</h1><p class="subheading">Keep the order, details, and takeaways for each gathering together.</p></div><button class="button button-primary" data-action="new-service">＋ Create service</button></div>
+        <div class="filter-row"><div class="segmented" role="group" aria-label="Filter services"><button class="selected" data-service-filter="all">All services</button><button data-service-filter="upcoming">Upcoming</button><button data-service-filter="past">Past</button></div><span class="muted" id="services-summary"></span></div>
+        <div class="service-cards" id="service-cards"></div>
+      </section>
+
+      <section class="view" id="view-scripture" aria-labelledby="scripture-title">
+        <div class="page-heading"><div><p class="eyebrow">READ, SEARCH & SAVE</p><h1 id="scripture-title">Scripture</h1><p class="subheading">Search for a passage or record speech to capture scripture and service cues.</p></div></div>
+        <div class="scripture-layout">
+          <div class="stack">
+            <section class="panel scripture-search-panel">
+              <div class="panel-heading"><div><p class="eyebrow">MANUAL LOOKUP</p><h2>Choose your passage</h2></div><span class="mini-badge">Your choice</span></div>
+              <form id="verse-form" class="verse-form"><label for="verse-reference">Bible reference</label><div class="input-action"><input id="verse-reference" name="reference" placeholder="e.g. John 3:16 or Romans 8" autocomplete="off" required><button class="button button-primary" type="submit">Find passage</button></div><div class="bible-quick-lookup"><label for="bible-book">Or browse the whole Bible</label><div class="bible-browse-row"><select id="bible-book" aria-label="Bible book"></select><input id="bible-chapter" type="number" min="1" max="150" value="1" aria-label="Chapter number"><input id="bible-verses" maxlength="24" placeholder="All verses" aria-label="Verse range, optional"><button class="button button-outline" id="browse-chapter-button" type="button">Open</button></div></div><div class="translation-row"><label for="bible-translation">Translation</label><select id="bible-translation"><option value="web">World English Bible (WEB) · Public domain</option><option value="kjv">King James Version (KJV) · Public domain</option><option value="asv">American Standard Version (ASV) · Public domain</option><option value="darby">Darby Bible · Public domain</option></select></div><p class="field-hint">Browse every book and chapter. Full chapter text is fetched when requested; an internet connection is required.</p></form>
+              <div class="verse-result" id="verse-result" aria-live="polite"><div class="empty-inline"><span class="empty-icon">▧</span><strong>Your passage will appear here</strong><span>Search any Bible reference or browse by book and chapter.</span></div></div>
+              <div class="sample-passage-row"><button data-reference="Psalm 23:1-4">Psalm 23</button><button data-reference="John 3:16">John 3:16</button><button data-reference="1 Corinthians 13:4-7">1 Corinthians 13</button><button data-reference="Philippians 4:6-7">Philippians 4</button></div>
+            </section>
+            <section class="panel cue-recorder-panel">
+              <div class="panel-heading"><div><p class="eyebrow">LIVE SERVICE RECORDER</p><h2>Capture a service cue</h2></div><span class="mini-badge">Scripture · Song · Announcement</span></div>
+              <p class="recorder-intro">Record audio while your browser transcribes speech when supported. Review the cue before you add it to your presentation.</p>
+              <div class="recorder-toolbar">
+                <label class="capture-kind-label" for="capture-kind">Cue type<select id="capture-kind"><option value="scripture">Scripture</option><option value="song">Song</option><option value="announcement">Announcement / project</option></select></label>
+                <button class="button button-primary" id="capture-start-button">● Start recording</button>
+                <button class="button button-outline" id="capture-stop-button" disabled>■ Stop</button>
+                <span class="capture-status" id="capture-status" aria-live="polite"><i></i> Ready to record</span>
+                <time class="capture-timer" id="capture-timer">00:00</time>
+              </div>
+              <div class="capture-recognition-note" id="capture-recognition-note">Audio is recorded on this device. Live transcription uses browser speech recognition and may require internet access; if it is unavailable, type or correct the words below. Detected Bible references load full passage text when internet access is available.</div>
+              <label class="capture-label" for="capture-title">Title or reference <span class="optional">optional — detected when possible</span></label>
+              <input class="capture-title-input" id="capture-title" maxlength="160" placeholder="e.g. John 3:16, Way Maker, Youth project">
+              <label class="capture-label" for="capture-transcript">Transcript / cue details</label>
+              <textarea class="capture-transcript" id="capture-transcript" rows="4" maxlength="3000" placeholder="Speak while recording, or type the scripture, song title, or project announcement here. You can edit the transcript before previewing it."></textarea>
+              <div class="capture-interim" id="capture-interim" aria-live="polite"></div>
+              <div class="capture-actions"><button class="button button-outline" id="capture-clear-button">Clear text</button><button class="button button-primary" id="capture-preview-button">Add to preview queue →</button></div>
+              <div class="audio-capture-preview" id="audio-capture-preview" hidden><div class="capture-audio-heading"><strong>Latest audio recording</strong><a id="capture-audio-download" download>Download audio</a></div><audio id="capture-audio-player" controls></audio><button class="small-action" id="capture-audio-library-button">Save audio to media library</button></div>
+              <div class="capture-queue-heading"><div><p class="eyebrow">REVIEW BEFORE PRESENTING</p><h3>Preview queue</h3></div><span class="count-pill" id="capture-cue-count">0</span></div>
+              <div class="capture-cue-list" id="capture-cue-list"></div>
+              <p class="privacy-note">Audio is not sent to Aletheia. Browser speech recognition may use your browser’s service. Only project song text you are licensed to display.</p>
+            </section>
+          </div>
+          <aside class="panel saved-verses-panel"><div class="panel-heading"><div><p class="eyebrow">YOUR COLLECTION</p><h2>Saved passages</h2></div><span class="count-pill" id="saved-verse-count">0</span></div><div class="saved-verse-list" id="saved-verses"></div><p class="privacy-note">Passages and service notes are saved in this browser on this device.</p></aside>
+        </div>
+      </section>
+
+      <section class="view" id="view-media" aria-labelledby="media-title">
+        <div class="page-heading"><div><p class="eyebrow">YOUR CREATIVE TOOLKIT</p><h1 id="media-title">Media library</h1><p class="subheading">Bring in files from this device and keep them handy for your service.</p></div><button class="button button-primary" id="add-media-button">＋ Add media</button></div>
+        <div class="upload-zone" id="upload-zone" tabindex="0" role="button" aria-label="Choose or drop image, video, or other media files">
+          <input type="file" id="media-input" accept="image/*,video/*,audio/*,.pdf,.ppt,.pptx,.doc,.docx" multiple hidden>
+          <span class="upload-icon">↑</span><strong>Drop files here, or <span>browse your device</span></strong><small>Images, video, audio, PDF, and presentation files. Your files stay in this browser.</small>
+        </div>
+        <div class="library-toolbar"><div class="segmented" role="group" aria-label="Filter media"><button class="selected" data-media-filter="all">All files</button><button data-media-filter="image">Images</button><button data-media-filter="video">Video</button><button data-media-filter="other">Other</button></div><span class="muted" id="media-summary"></span></div>
+        <div class="media-grid" id="media-grid"></div>
+        <p class="privacy-note media-privacy">Files are stored locally in this browser. They are not uploaded or shared. Very large files may use substantial device storage.</p>
+      </section>
+
+      <section class="view" id="view-presentation" aria-labelledby="presentation-title">
+        <div class="page-heading"><div><p class="eyebrow">PREPARE THE ROOM</p><h1 id="presentation-title">Presentation</h1><p class="subheading">Arrange your slides, choose a background, and preview the screen.</p></div><div class="heading-actions"><button class="button button-outline" id="add-slide-button">＋ Add slide</button><button class="button button-primary" id="present-button">▶ Present</button></div></div>
+        <div class="presentation-layout">
+          <section class="panel slide-queue-panel"><div class="panel-heading"><div><p class="eyebrow">SLIDE QUEUE</p><h2>Your presentation</h2></div><span class="count-pill" id="slide-count">0</span></div><div id="slide-queue" class="slide-queue"></div><div class="add-slide-buttons"><button data-slide-type="scripture">＋ Scripture</button><button data-slide-type="announcement">＋ Announcement</button><button data-slide-type="media">＋ From media</button></div></section>
+          <section class="presentation-preview-column"><div class="preview-toolbar"><span class="preview-label"><i></i> SCREEN PREVIEW</span><button class="text-button" id="background-button">Change background</button><input id="background-input" type="file" accept="image/*" hidden></div><div class="screen-preview" id="screen-preview"><video class="screen-media-video" id="screen-media-video" controls playsinline hidden></video><div class="screen-content" id="screen-content"><span class="screen-kicker" id="screen-kicker">WELCOME</span><h2 id="screen-title">Your presentation<br>starts here.</h2><p id="screen-subtitle">Add slides to create a service presentation.</p></div><div class="screen-footer"><span>ALETHEIA</span><span id="screen-counter">0 / 0</span></div></div><div class="presentation-controls"><button class="icon-button" id="previous-slide" aria-label="Previous slide">←</button><span id="preview-position">No slides</span><button class="icon-button" id="next-slide" aria-label="Next slide">→</button><button class="text-button" data-view-link="scripture">Find scripture →</button></div><div class="live-presentation-actions" id="live-presentation-actions" hidden><span>Live-detected scripture is previewing here. Add it to the slide queue when ready.</span><button class="button button-primary button-small" id="promote-live-scripture">＋ Add preview to slides</button></div></section>
+        </div>
+        <p class="privacy-note">Presentation preview is local to this browser. To display it on a projector, connect or mirror your device's screen.</p>
+      </section>
+
+      <section class="view" id="view-studio" aria-labelledby="studio-title">
+        <div class="page-heading"><div><p class="eyebrow">CAPTURE & CONNECT</p><h1 id="studio-title">Video & livestream</h1><p class="subheading">Preview your camera, record a local video, or prepare your streaming setup.</p></div><span class="local-only-badge"><i></i> Device preview</span></div>
+        <div class="studio-layout">
+          <section class="panel studio-monitor-panel"><div class="panel-heading"><div><p class="eyebrow">CAMERA MONITOR</p><h2>Service video</h2></div><span class="recording-status" id="recording-status"><i></i> Not recording</span></div><div class="camera-monitor" id="camera-monitor"><video id="camera-video" autoplay muted playsinline hidden></video><div class="camera-placeholder" id="camera-placeholder"><span>◉</span><strong>Your camera preview appears here</strong><small>Allow camera access to preview or record.</small></div><div class="monitor-overlay" id="monitor-overlay" hidden><span>● REC</span><time id="recording-timer">00:00</time></div></div><div class="studio-controls"><button class="button button-outline" id="camera-button">◉ Start camera</button><button class="button button-primary" id="record-button" disabled>● Start recording</button><button class="button button-outline" id="stop-camera-button" disabled>Stop camera</button></div><p class="field-hint">Camera and microphone access are requested only after you press Start camera. Recordings are created in this browser; nothing is sent to a streaming service.</p><div id="recording-output" class="recording-output"></div></section>
+          <aside class="stack"><section class="panel stream-panel"><div class="panel-heading"><div><p class="eyebrow">STREAMING SETUP</p><h2>Livestream</h2></div><span class="setup-badge">Not connected</span></div><p>Prepare your service details here. Live broadcast requires a streaming provider or encoder such as OBS; this local starter does not publish a stream or handle stream keys.</p><label for="stream-title">Stream title</label><input id="stream-title" placeholder="Sunday worship service"><label for="stream-platform">Streaming platform</label><select id="stream-platform"><option value="">Choose a platform</option><option>YouTube Live</option><option>Facebook Live</option><option>Other / OBS</option></select><button class="button button-outline full-width" id="save-stream-button">Save setup on this device</button><div class="stream-note"><strong>Keep stream keys private.</strong> Never enter your provider password or stream key in this demo.</div></section><section class="panel recording-library"><div class="panel-heading"><div><p class="eyebrow">YOUR CAPTURES</p><h2>Recent recordings</h2></div></div><div id="recording-list" class="recording-list"></div></section></aside>
+        </div>
+      </section>
+      <footer class="app-footer"><span>Aletheia <span class="dot-separator">·</span> A quiet space to prepare.</span><span>Local workspace <i></i></span></footer>
+    </main>
+  </div>
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <dialog class="app-dialog" id="service-dialog" aria-labelledby="service-dialog-title">
+    <form method="dialog" class="dialog-close-form"><button class="icon-button" aria-label="Close dialog">×</button></form>
+    <p class="eyebrow">SERVICE PLANNER</p><h2 id="service-dialog-title">Plan a service</h2><p class="dialog-intro">Capture the essentials. You can update these details anytime.</p>
+    <form id="service-form" class="dialog-form"><input type="hidden" id="service-id"><label for="service-name">Service name</label><input id="service-name" maxlength="100" placeholder="Sunday morning worship" required><div class="form-two-col"><div><label for="service-date">Date</label><input id="service-date" type="date" required></div><div><label for="service-time">Time</label><input id="service-time" type="time" value="10:00"></div></div><label for="service-excerpt">Service excerpt / notes</label><textarea id="service-excerpt" rows="4" maxlength="2000" placeholder="Message theme, key moments, takeaways, or a short service summary..."></textarea><label for="service-team">Team or speaker <span class="optional">(optional)</span></label><input id="service-team" maxlength="120" placeholder="Pastor, worship team, or host"><div class="dialog-actions"><button type="button" class="button button-outline" id="cancel-service">Cancel</button><button type="submit" class="button button-primary">Save service</button></div></form>
+  </dialog>
+  <dialog class="app-dialog present-dialog" id="present-dialog" aria-label="Presentation screen"><div class="present-stage" id="present-stage"><video class="present-media-video" id="present-video" controls playsinline hidden></video><span id="present-kicker">WELCOME</span><h2 id="present-title">Your presentation starts here.</h2><p id="present-subtitle"></p></div><div class="present-controls"><button class="icon-button" id="present-previous" aria-label="Previous slide">←</button><span id="present-counter">0 / 0</span><button class="icon-button" id="present-next" aria-label="Next slide">→</button><button class="button button-outline" id="exit-present">Exit presentation</button></div></dialog>
+</body>
+</html>
